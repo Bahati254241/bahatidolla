@@ -1,0 +1,214 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>BahatiDolla</title>
+<meta name="claude:search" content="BahatiDolla is a dark charcoal trading terminal prototype for Deriv synthetic indices. It shows simulated prices and candle charts, Bollinger Bands, RSI and Balance of Power signals, risk tools, a confirm-first bot panel and trade history. Stage 1 runs on simulated data only. Similar to a crypto or forex trading dashboard.">
+<style>
+:root{--bg:#050505;--s1:#111214;--s2:#1a1c1f;--ln:#2a2d32;--tx:#e9ebee;--mu:#8a9098;--buy:#22c55e;--sell:#ef4444;--gold:#f2c14e;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 "Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.sim{background:#2a2209;border-bottom:1px solid #5c4a12;color:var(--gold);padding:6px 14px;font-size:12px;text-align:center}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--ln);z-index:31}
+.hr{display:flex;align-items:center;gap:10px;padding:10px 14px;max-width:1180px;margin:auto;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.03em;color:var(--gold);margin-right:auto}
+.chip,select{background:var(--s2);border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px}
+.chip.on{border-color:var(--buy);color:var(--buy)}.chip.pa{border-color:var(--gold);color:var(--gold)}
+nav{display:flex;max-width:1180px;margin:auto;padding:0 10px;overflow-x:auto}
+nav a{color:var(--mu);text-decoration:none;padding:10px 14px;border-bottom:2px solid transparent;white-space:nowrap}
+nav a.a{color:var(--tx);border-color:var(--gold)}
+main{max-width:1180px;margin:auto;padding:14px 14px 90px}
+.g{display:grid;gap:12px;margin-bottom:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.c{background:var(--s1);border:1px solid var(--ln);border-radius:10px;padding:14px;min-width:0}
+.c h3{margin:0 0 10px;font-size:15px}.k{color:var(--mu);font-size:12px}
+.big{font-size:32px;font-weight:700;letter-spacing:-.02em}.big.sm{font-size:20px}
+.up,.buy{color:var(--buy)}.dn,.sell{color:var(--sell)}
+.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:700;border:1px solid var(--ln)}
+.pill.buy{background:rgba(34,197,94,.14);border-color:var(--buy)}.pill.sell{background:rgba(239,68,68,.14);border-color:var(--sell)}.pill.no{color:var(--mu)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln)}.row:last-child{border:0}
+.row.sel{background:var(--s2);margin:0 -8px;padding:8px}
+canvas{width:100%;display:block}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--ln);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mu);font-weight:500;font-size:12px}
+.sc{overflow-x:auto}
+button{font:inherit;border-radius:8px;border:1px solid var(--ln);background:var(--s2);color:var(--tx);padding:9px 14px;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.b{background:var(--buy);border-color:var(--buy);color:#04120a;font-weight:700}button.s{background:var(--sell);border-color:var(--sell);color:#190505;font-weight:700}button.go{background:var(--gold);border-color:var(--gold);color:#1a1300;font-weight:700}button:disabled{opacity:.45;cursor:not-allowed}
+.bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+label{display:block;color:var(--mu);font-size:12px;margin-bottom:10px}input{width:100%;margin-top:4px;background:var(--s2);border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:9px;font:inherit}
+.bar{height:8px;background:var(--s2);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.lamp{display:inline-block;width:10px;height:10px;border-radius:50%;background:#333;margin-right:8px}.lamp.buy{background:var(--buy)}.lamp.sell{background:var(--sell)}
+pre{background:var(--s2);padding:10px;border-radius:8px;overflow-x:auto;font-size:12px;margin:8px 0}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.md[hidden]{display:none}
+.md .c{max-width:400px;width:100%;background:var(--s1)}
+.tt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--s2);border:1px solid var(--gold);padding:9px 14px;border-radius:8px;z-index:60;display:none;max-width:90vw}
+.note{color:var(--mu);font-size:12px;margin-top:8px}
+@media(max-width:760px){header nav{position:fixed;left:0;right:0;bottom:0;background:var(--s1);border-top:1px solid var(--ln);padding:0 0 env(safe-area-inset-bottom,0px);justify-content:space-around;overflow:visible}nav a{padding:12px 6px;font-size:12px;border-bottom:0;border-top:2px solid transparent}nav a.a{border-top-color:var(--gold)}.big{font-size:28px}}
+</style></head><body>
+<div class="sim" id="sb">Simulated data. Prices, signals and trades on this page are generated in your browser. They are not from Deriv.</div>
+<header><div class="hr"><span class="brand">BahatiDolla $💸</span><select id="mk" aria-label="Market"></select><span class="chip" id="ac">Simulated demo</span><span class="chip" id="bs">Bot stopped</span></div>
+<nav id="nv"><a href="#home">Home</a><a href="#market">Market</a><a href="#signals">Signals</a><a href="#risk">Risk</a><a href="#bot">Bot</a><a href="#trades">Trades</a><a href="#deriv">Deriv</a></nav></header>
+<main id="v"></main>
+<div class="md" id="md" hidden><div class="c" id="mdc"></div></div><div class="tt" id="tt"></div>
+<script>
+const $=s=>document.querySelector(s),f2=n=>n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}),K=5,B='#22c55e',S='#ef4444',G='#f2c14e';
+const MK=[{id:'R_10',n:'Volatility 10 Index',v:.0012,p:6500,d:3},{id:'R_25',n:'Volatility 25 Index',v:.002,p:2100,d:3},{id:'R_50',n:'Volatility 50 Index',v:.003,p:250,d:4},{id:'R_75',n:'Volatility 75 Index',v:.004,p:420000,d:2},{id:'R_100',n:'Volatility 100 Index',v:.0055,p:1300,d:2}];
+const gz=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.15;
+/* Data layer: every feed exposes ticks(id), last(id), onTick(fn), start(). DerivFeed (stage 2) will replace SimFeed. */
+class SimFeed{constructor(){this.live=0;this.t={};this.s=[];MK.forEach(m=>{let p=m.p,a=[];for(let i=0;i<600;i++){p*=1+gz()*m.v;a.push(p)}this.t[m.id]=a})}
+ticks(i){return this.t[i]}last(i){const a=this.t[i];return a[a.length-1]}onTick(f){this.s.push(f)}ready(){return 1}status(){return''}
+start(){this.h=setInterval(()=>MK.forEach(m=>{const a=this.t[m.id];a.push(a[a.length-1]*(1+gz()*m.v));if(a.length>4000)a.splice(0,2000);this.s.forEach(f=>f(m.id))}),1000)}stop(){clearInterval(this.h)}}
+/* Real Deriv prices over the public WebSocket (no login needed). Same interface as SimFeed. */
+class LiveFeed{constructor(){this.live=1;this.t={};this.ok={};this.s=[];this.on=0;MK.forEach(m=>this.t[m.id]=[])}
+ticks(i){return this.t[i]}last(i){const a=this.t[i];return a.length?a[a.length-1]:NaN}onTick(f){this.s.push(f)}
+ready(){return MK.every(m=>this.t[m.id].length>=300)}status(){return this.ready()?'connected':'connecting…'}
+start(){this.on=1;this.open()}
+open(){this.ok={};const w=this.w=new WebSocket('wss://api.derivws.com/trading/v1/options/ws/public');
+w.onopen=()=>{MK.forEach((m,i)=>{w.send(JSON.stringify({ticks_history:m.id,count:1000,end:'latest',style:'ticks',req_id:i+1}));w.send(JSON.stringify({ticks:m.id,subscribe:1,req_id:101+i}))});this.p=setInterval(()=>w.readyState===1&&w.send(JSON.stringify({ping:1})),30000)};
+w.onmessage=e=>{const d=JSON.parse(e.data),r=d.req_id;if(d.error)return;
+if(d.msg_type==='history'&&r>=1&&r<=MK.length&&d.history&&Array.isArray(d.history.prices)){const m=MK[r-1];this.t[m.id]=d.history.prices.map(Number);this.ok[m.id]=1;if(d.pip_size!=null)m.d=d.pip_size}
+else if(d.msg_type==='tick'&&d.tick){const m=MK[r-101]||MK.find(x=>x.id===(d.tick.symbol||d.tick.underlying_symbol));if(!m||!this.ok[m.id])return;if(d.tick.pip_size!=null)m.d=d.tick.pip_size;const a=this.t[m.id];a.push(+d.tick.quote);if(a.length>4000)a.splice(0,2000);this.s.forEach(f=>f(m.id))}};
+w.onclose=()=>{clearInterval(this.p);if(this.on)setTimeout(()=>this.on&&this.open(),3000)}}
+stop(){this.on=0;clearInterval(this.p);if(this.w)this.w.close()}}
+/* Deriv login (OAuth 2.0 + PKCE). Token lives in memory only: never written to storage, never shown. */
+const AUTH='https://auth.deriv.com/oauth2',API='https://api.derivws.com';
+const D={cid:'',tok:null,exp:0,accts:[],acct:null,ws:null,bal:null,msg:'',rc:-1,pi:0,cb:{},rid:10};
+try{D.cid=localStorage.getItem('bd_cid')||''}catch(e){}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),redir=()=>location.origin+location.pathname;
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const errTxt=(j,c)=>(j&&j.errors&&j.errors[0]&&j.errors[0].message)||('HTTP '+c);
+function dreq(o,cb){o.req_id=++D.rid;D.cb[o.req_id]=cb;D.ws.send(JSON.stringify(o))}
+const dr=()=>{hdr();if(st.view==='deriv')bDv()},derr=m=>{D.msg=m;dr()};
+function setCid(v){D.cid=v.trim();try{localStorage.setItem('bd_cid',D.cid)}catch(e){}}
+async function login(){if(!D.cid)return derr('Enter your Client ID first.');
+const v=b64(crypto.getRandomValues(new Uint8Array(32))),ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),s=crypto.randomUUID();
+sessionStorage.setItem('bd_v',v);sessionStorage.setItem('bd_s',s);
+const u=new URL(AUTH+'/auth');u.search=new URLSearchParams({response_type:'code',client_id:D.cid,redirect_uri:redir(),scope:'trade',state:s,code_challenge:ch,code_challenge_method:'S256'});location.href=u}
+async function callback(){const p=new URLSearchParams(location.search);if(!p.has('code')&&!p.has('error'))return;
+const code=p.get('code'),rs=p.get('state'),er=p.get('error_description')||p.get('error');history.replaceState(null,'',redir()+'#deriv');
+const sv=sessionStorage.getItem('bd_s'),v=sessionStorage.getItem('bd_v');sessionStorage.removeItem('bd_s');sessionStorage.removeItem('bd_v');
+if(er){D.msg='Login failed: '+er;return}if(!rs||rs!==sv){D.msg='Login rejected: state did not match.';return}
+try{const r=await fetch(AUTH+'/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',client_id:D.cid,code,redirect_uri:redir(),code_verifier:v})});
+const j=await r.json();if(!j.access_token)throw new Error(j.error_description||j.error||'No token returned');D.tok=j.access_token;D.exp=Date.now()+(j.expires_in||0)*1000;D.msg='Logged in. Choose an account.';await loadAccts()}catch(x){D.tok=null;D.msg='Login failed: '+x.message}}
+async function loadAccts(){const r=await fetch(API+'/trading/v1/options/accounts',{headers:{Authorization:'Bearer '+D.tok}}),j=await r.json();if(!r.ok)throw new Error(errTxt(j,r.status));
+const l=Array.isArray(j.data)?j.data:Array.isArray(j.data&&j.data.accounts)?j.data.accounts:Array.isArray(j)?j:[];
+D.accts=l.map(a=>{const id=a.account_id||a.id||a.loginid||'?',ty=String(a.account_type||a.type||'');return{id,ty,cur:a.currency||'',bal:a.balance,demo:/demo|virtual/i.test(ty)||/^(VR|DEM)/i.test(id)}});
+if(!D.accts.length)D.msg='Logged in, but no accounts were found in the response.'}
+function closeWs(){clearInterval(D.pi);if(D.ws){const w=D.ws;D.ws=null;w.close()}D.acct=null;D.bal=null}
+async function connectAcct(i){const a=D.accts[i];if(!a||!D.tok)return;
+if(!a.demo&&D.rc!==i){D.rc=i;D.msg='This looks like a real account. Tap Connect again to confirm. This stage only reads your balance and cannot place trades.';return dr()}
+D.rc=-1;closeWs();D.msg='Connecting…';dr();
+try{const r=await fetch(API+'/trading/v1/options/accounts/'+encodeURIComponent(a.id)+'/otp',{method:'POST',headers:{Authorization:'Bearer '+D.tok}}),j=await r.json();if(!r.ok)throw new Error(errTxt(j,r.status));
+const ws=new WebSocket(j.data.url);D.ws=ws;
+ws.onopen=()=>{D.acct=a;D.msg='Connected (read-only).';ws.send(JSON.stringify({balance:1,subscribe:1,req_id:1}));D.pi=setInterval(()=>ws.readyState===1&&ws.send(JSON.stringify({ping:1})),30000);dr()};
+ws.onmessage=m=>{const d=JSON.parse(m.data),f=d.req_id&&D.cb[d.req_id];if(f){if(d.msg_type!=='proposal_open_contract')delete D.cb[d.req_id];f(d)}else if(d.msg_type==='proposal_open_contract'&&d.proposal_open_contract)handleOC(d.proposal_open_contract);else if(d.msg_type==='balance'&&d.balance){D.bal={balance:d.balance.balance,currency:d.balance.currency};dr()}else if(d.error)derr(d.error.message)};
+ws.onclose=()=>{if(D.ws===ws){clearInterval(D.pi);D.ws=null;D.acct=null;D.bal=null;D.msg='Connection closed. Log in again if your session expired.';if(st.pend){st.pend=null;$('#md').hidden=true}if(st.pos&&st.pos.live){st.pos=null;toast('Connection lost while a trade was open. Check your Deriv demo account for its result.')}dr()}};
+ws.onerror=()=>{D.msg='WebSocket error.'}}catch(e){derr('Could not connect: '+e.message)}}
+function logout(){closeWs();D.tok=null;D.accts=[];D.msg='Logged out of this page. Your Deriv session is unaffected.';dr()}
+let feed=new SimFeed();
+const st={mkt:'R_100',view:'home',bot:'stopped',sess:false,sessN:0,pos:null,pend:null,trades:[],bal:10000,dir:'BUY',rc:0,set:{risk:1,stop:.2,rr:2,limit:300,maxT:5,dur:5}};
+try{const j=JSON.parse(localStorage.getItem('bd1')||'null');if(j){st.bal=j.bal;st.trades=j.trades;Object.assign(st.set,j.set)}}catch(e){}
+const save=()=>{try{localStorage.setItem('bd1',JSON.stringify({bal:st.bal,trades:st.trades,set:st.set}))}catch(e){}};
+const mk=()=>MK.find(m=>m.id===st.mkt),px=(id,v)=>v.toFixed(MK.find(m=>m.id===id).d);
+function toast(t){const e=$('#tt');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3200)}
+/* Indicators */
+const sma=(a,n)=>a.reduce((x,y)=>x+y,0)/n;
+function bb(c,n=20,k=2){return c.map((_,i)=>{if(i<n-1)return null;const s=c.slice(i-n+1,i+1),m=sma(s,n),sd=Math.sqrt(s.reduce((a,b)=>a+(b-m)**2,0)/n);return{m,u:m+k*sd,l:m-k*sd}})}
+function rsi(c,n=14){const r=Array(c.length).fill(null);if(c.length<=n)return r;let g=0,l=0;for(let i=1;i<=n;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}g/=n;l/=n;r[n]=100-100/(1+g/(l||1e-9));for(let i=n+1;i<c.length;i++){const d=c[i]-c[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;r[i]=100-100/(1+g/(l||1e-9))}return r}
+function bop(k,n=5){const r=k.map(x=>x.h===x.l?0:(x.c-x.o)/(x.h-x.l));return r.map((_,i)=>i<n-1?null:sma(r.slice(i-n+1,i+1),n))}
+function cndl(t){const o=[];for(let i=0;i+K<=t.length;i+=K){const s=t.slice(i,i+K);o.push({o:s[0],h:Math.max(...s),l:Math.min(...s),c:s[K-1]})}return o}
+function an(id){const c=cndl(feed.ticks(id)),cl=c.map(x=>x.c);return{c,b:bb(cl),r:rsi(cl),p:bop(c)}}
+function sig(a,i){const Bn=a.b[i],R=a.r[i],P=a.p[i];if(!Bn||R==null||P==null)return null;const pos=(a.c[i].c-Bn.l)/(Bn.u-Bn.l),buy=[pos<=.15,R<=40,P>0],sell=[pos>=.85,R>=60,P<0];
+return{pos,R,P,buy,sell,dir:buy.every(Boolean)?'BUY':sell.every(Boolean)?'SELL':null,n:Math.max(buy.filter(Boolean).length,sell.filter(Boolean).length)}}
+const pill=d=>`<span class="pill ${d==='BUY'?'buy':d==='SELL'?'sell':'no'}">${d||'No signal'}</span>`;
+/* Risk + trades */
+const LIVE=()=>!!(feed.live&&D.acct&&D.acct.demo&&D.ws&&D.ws.readyState===1),mt=()=>st.trades.filter(t=>!!t.live===LIVE()),base=()=>LIVE()&&D.bal?+D.bal.balance:st.bal,dur=()=>Math.max(5,Math.round(st.set.dur||5));
+const today=()=>new Date().toDateString(),dayPL=()=>mt().filter(t=>t.day===today()).reduce((a,t)=>a+t.pl,0);
+const stake=()=>+((base()-dayPL())*st.set.risk/100).toFixed(2),lim=()=>dayPL()<=-st.set.limit,maxed=()=>st.sessN>=st.set.maxT;
+const plan=(d,e)=>{const k=d==='BUY'?1:-1,s=st.set;return{sl:e*(1-k*s.stop/100),tp:e*(1+k*s.stop*s.rr/100)}};
+function stats(){const t=mt(),w=t.filter(x=>x.pl>0),l=t.filter(x=>x.pl<0),gw=w.reduce((a,x)=>a+x.pl,0),gl=-l.reduce((a,x)=>a+x.pl,0);return{n:t.length,w:w.length,l:l.length,wr:t.length?w.length/t.length*100:0,net:gw-gl,pf:gl?(gw/gl).toFixed(2):'—'}}
+function propose(m,d){if(!st.sess)return toast('Start a trading session on the Risk or Bot tab first.');if(st.pos||st.pend)return toast('Finish the open trade or pending confirmation first.');if(lim())return toast('Daily loss limit reached.');if(maxed())return toast('Session trade limit reached.');if(!feed.ready())return toast('Waiting for prices.');
+if(LIVE()){const sk=stake();st.pend={wait:1};dreq({proposal:1,amount:sk,basis:'stake',contract_type:d==='BUY'?'CALL':'PUT',currency:D.bal?D.bal.currency:'USD',duration:dur(),duration_unit:'t',underlying_symbol:m},r=>{if(r.error||!r.proposal){st.pend=null;return toast('Deriv could not quote this: '+((r.error&&r.error.message)||'no quote'))}const q=r.proposal;st.pend={live:1,m,d,id:q.id,ask:+q.ask_price,payout:+q.payout,txt:q.longcode||'',e:feed.last(m)};showMd()});return}
+const e=feed.last(m),p=plan(d,e);st.pend={m,d,e,...p,stake:stake(),rr:st.set.rr};showMd()}
+function showMd(){const q=st.pend,n=MK.find(x=>x.id===q.m).n,r=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
+$('#mdc').innerHTML=`<h3>Confirm ${q.live?'demo':'simulated'} trade</h3>`+r(n,pill(q.d))+(q.live?r('Stake (max loss)','$'+f2(q.ask))+r('Payout if it wins','$'+f2(q.payout))+r('Length',dur()+' ticks')+`<p class="note">${esc(q.txt)}</p><p class="note">Check the line above matches what you want. Demo money only. The stake is fixed and never raised after a loss.</p>`:r('Entry',px(q.m,q.e))+r('Stop-loss','<span class="dn">'+px(q.m,q.sl)+'</span>')+r('Take-profit','<span class="up">'+px(q.m,q.tp)+'</span>')+r('Fixed stake','$'+f2(q.stake))+r('Risk to reward','1:'+q.rr)+'<p class="note">Simulated only. No real money moves. The stake is fixed and never raised after a loss.</p>')+`<div class="bt"><button class="${q.d==='BUY'?'b':'s'}" data-a="ok">Confirm ${q.d}</button><button data-a="no">Reject</button></div>`;$('#md').hidden=false}
+function fin(t){st.trades.unshift(t);if(!t.live)st.bal=+(st.bal+t.pl).toFixed(2);st.pos=null;save();toast('Trade closed: '+(t.pl>=0?'+':'-')+'$'+f2(Math.abs(t.pl)));
+if(lim()||maxed()){st.sess=false;st.bot='stopped';toast(lim()?'Daily loss limit reached. Session ended and bot stopped.':'Session trade limit reached. Session ended.')}rebuild()}
+function closePos(win){const q=st.pos;fin({m:q.m,d:q.d,e:q.e,x:win?q.tp:q.sl,pl:win?+(q.stake*q.rr).toFixed(2):-q.stake,t:Date.now(),day:today()})}
+function buyLive(){const q=st.pend;st.pend={wait:1};$('#md').hidden=true;if(!LIVE()){st.pend=null;return toast('Demo connection is not open.')}
+dreq({buy:q.id,price:q.ask},r=>{st.pend=null;if(r.error||!r.buy)return toast('Buy failed: '+(r.error?r.error.message:'no response'));const b=r.buy;st.pos={live:1,m:q.m,d:q.d,e:q.e,stake:q.ask,cid:b.contract_id};st.sessN++;toast('Trade placed on your Deriv demo account.');
+dreq({proposal_open_contract:1,contract_id:b.contract_id,subscribe:1},c=>c.proposal_open_contract&&handleOC(c.proposal_open_contract));rebuild()})}
+function handleOC(o){const q=st.pos;if(!q||!q.live||q.cid!==o.contract_id)return;q.cur=+o.profit;if(o.is_sold)fin({m:q.m,d:q.d,e:q.e,x:+(o.exit_spot||o.exit_tick||o.sell_spot||o.current_spot||0),pl:+(+o.profit).toFixed(2),t:Date.now(),day:today(),live:1})}
+function tickPos(){const q=st.pos;if(!q||q.live)return;const p=feed.last(q.m),b=q.d==='BUY',tp=b?p>=q.tp:p<=q.tp,sl=b?p<=q.sl:p>=q.sl;if(sl)closePos(false);else if(tp)closePos(true)}
+function scan(id){if(!st.sess||st.pos||st.pend||lim()||maxed()||!feed.ready())return;const a=an(id),g=sig(a,a.c.length-1);if(g&&g.dir)propose(id,g.dir)}
+function toggleFeed(){if(st.pos||st.pend)return toast('Finish the open trade first.');st.bot='stopped';useFeed(feed.live?new SimFeed():new LiveFeed());dr()}
+function act(a){if(a==='feed')return toggleFeed();if(a==='login')return login();if(a==='logout')return logout();if(a.startsWith('acct:'))return connectAcct(+a.slice(5));const s=st;if(a==='start'){if(!s.sess)return toast('Start a trading session first.');s.bot='running'}else if(a==='pause')s.bot='paused';else if(a==='stop')s.bot='stopped';
+else if(a==='sess'){s.sess=!s.sess;s.sessN=0;if(!s.sess)s.bot='stopped'}else if(a==='pb')return propose(s.mkt,'BUY');else if(a==='ps')return propose(s.mkt,'SELL');
+else if(a==='ok'){if(s.pend.live)return buyLive();s.pos={...s.pend};s.pend=null;s.sessN++;$('#md').hidden=true}else if(a==='no'){s.pend=null;$('#md').hidden=true}
+else if(a==='reset'){if(++s.rc<2){rebuild();return}s.trades=[];s.bal=10000;s.pos=null;s.rc=0;save()}rebuild()}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)act(a.dataset.a)});
+/* Canvas helpers */
+function cv(id){const el=$('#'+id);if(!el)return null;const r=el.getBoundingClientRect(),d=devicePixelRatio||1;el.width=r.width*d;el.height=r.height*d;const x=el.getContext('2d');x.scale(d,d);x.font='11px system-ui';return[x,r.width,r.height]}
+const AW=58,NV=60;
+function dMain(a){const q=cv('c1');if(!q)return;const[x,w,h]=q,e=a.c.length,s=Math.max(0,e-NV),d=mk().d;let lo=1e99,hi=-1e99;
+for(let i=s;i<e;i++){lo=Math.min(lo,a.c[i].l,a.b[i]?a.b[i].l:1e99);hi=Math.max(hi,a.c[i].h,a.b[i]?a.b[i].u:-1e99)}
+const P=10,cw=(w-AW)/NV,y=v=>P+(hi-v)/(hi-lo||1)*(h-2*P),X=i=>(i-s+.5)*cw,ix=[];for(let i=s;i<e;i++)if(a.b[i])ix.push(i);
+x.strokeStyle='#1f2226';x.fillStyle='#8a9098';for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;x.beginPath();x.moveTo(0,y(v));x.lineTo(w-AW,y(v));x.stroke();x.fillText(v.toFixed(d),w-AW+6,y(v)+4)}
+x.beginPath();ix.forEach((i,j)=>x[j?'lineTo':'moveTo'](X(i),y(a.b[i].u)));[...ix].reverse().forEach(i=>x.lineTo(X(i),y(a.b[i].l)));x.fillStyle='rgba(242,193,78,.07)';x.fill();
+['u','m','l'].forEach(k=>{x.beginPath();ix.forEach((i,j)=>x[j?'lineTo':'moveTo'](X(i),y(a.b[i][k])));x.strokeStyle=k==='m'?'#5b6068':'rgba(242,193,78,.75)';x.setLineDash(k==='m'?[4,4]:[]);x.stroke()});x.setLineDash([]);
+for(let i=s;i<e;i++){const c=a.c[i],u=c.c>=c.o;x.strokeStyle=x.fillStyle=u?B:S;x.beginPath();x.moveTo(X(i),y(c.h));x.lineTo(X(i),y(c.l));x.stroke();x.fillRect(X(i)-cw*.3,y(Math.max(c.o,c.c)),cw*.6,Math.max(1,Math.abs(y(c.o)-y(c.c))));
+const g=sig(a,i);if(g&&g.dir){const b=g.dir==='BUY',yy=b?y(c.l)+4:y(c.h)-4,k=b?1:-1;x.fillStyle=b?B:S;x.beginPath();x.moveTo(X(i),yy);x.lineTo(X(i)-5,yy+10*k);x.lineTo(X(i)+5,yy+10*k);x.fill()}}
+const p=feed.last(st.mkt),yy=Math.min(h-P,Math.max(P,y(p)));x.strokeStyle=G;x.setLineDash([2,3]);x.beginPath();x.moveTo(0,yy);x.lineTo(w-AW,yy);x.stroke();x.setLineDash([]);x.fillStyle=G;x.fillRect(w-AW,yy-8,AW,16);x.fillStyle='#000';x.fillText(p.toFixed(d),w-AW+4,yy+4)}
+function dSub(id,arr,a,mn,mx,lines,bars){const q=cv(id);if(!q)return;const[x,w,h]=q,e=arr.length,s=Math.max(0,e-NV),cw=(w-AW)/NV,y=v=>4+(mx-v)/(mx-mn)*(h-8),X=i=>(i-s+.5)*cw;
+x.strokeStyle='#1f2226';x.fillStyle='#8a9098';lines.forEach(v=>{x.beginPath();x.moveTo(0,y(v));x.lineTo(w-AW,y(v));x.stroke();x.fillText(v,w-AW+6,y(v)+4)});
+if(bars){for(let i=s;i<e;i++){if(arr[i]==null)continue;x.fillStyle=arr[i]>=0?B:S;x.fillRect(X(i)-cw*.3,Math.min(y(0),y(arr[i])),cw*.6,Math.abs(y(arr[i])-y(0)))}}
+else{x.beginPath();let f=1;for(let i=s;i<e;i++){if(arr[i]==null)continue;x[f?'moveTo':'lineTo'](X(i),y(arr[i]));f=0}x.strokeStyle=G;x.lineWidth=1.5;x.stroke();x.lineWidth=1}}
+function dEq(){const q=cv('eq');if(!q)return;const[x,w,h]=q,t=mt();if(!t.length){x.fillStyle='#8a9098';x.fillText('No simulated trades yet.',8,h/2);return}
+let b=base();const pts=[b];[...t].forEach(r=>{b-=r.pl;pts.unshift(b)});const mn=Math.min(...pts),mx=Math.max(...pts),y=v=>8+(mx-v)/(mx-mn||1)*(h-16);x.beginPath();pts.forEach((v,i)=>x[i?'lineTo':'moveTo'](i/(pts.length-1||1)*(w-4)+2,y(v)));x.strokeStyle=G;x.lineWidth=2;x.stroke()}
+/* Views */
+function rHome(){const s=stats(),pl=dayPL(),a=an(st.mkt),g=sig(a,a.c.length-1),m=mk(),t=feed.ticks(m.id);
+$('#v').innerHTML=`<div class="g g2"><section class="c">${D.bal&&D.acct?`<span class="k">Deriv ${D.acct.demo?'demo':'real'} balance (live)</span><div class="big">${f2(+D.bal.balance)} ${esc(D.bal.currency)}</div><div class="k">Simulated practice balance $${f2(st.bal)}</div>`:`<span class="k">Balance (simulated demo)</span><div class="big">$${f2(st.bal)}</div>`}<div class="${pl>=0?'up':'dn'}">Today ${pl>=0?'+':'-'}$${f2(Math.abs(pl))}</div></section>
+<section class="c"><span class="k">Selected market</span><div class="big sm">${m.n}</div><div class="big">${t[t.length-1].toFixed(m.d)}</div><div>Latest candle signal ${pill(g&&g.dir)}</div></section></div>
+<div class="g g2"><section class="c"><h3>Live prices (simulated)</h3>${MK.map(q=>{const a=feed.ticks(q.id),l=a[a.length-1],c=(l/a[a.length-61]-1)*100;return`<div class="row ${q.id===st.mkt?'sel':''}"><span>${q.n}</span><span><b>${l.toFixed(q.d)}</b> <span class="${c>=0?'up':'dn'}">${c>=0?'▲':'▼'} ${Math.abs(c).toFixed(2)}%</span></span></div>`}).join('')}<div class="note">Change over the last 60 ticks.</div></section>
+<section class="c"><h3>Performance</h3><div class="row"><span>Trades</span><b>${s.n}</b></div><div class="row"><span>Wins / losses</span><b><span class="up">${s.w}</span> / <span class="dn">${s.l}</span></b></div><div class="row"><span>Win rate</span><b>${s.wr.toFixed(1)}%</b></div><div class="row"><span>Net profit</span><b class="${s.net>=0?'up':'dn'}">${s.net>=0?'+':'-'}$${f2(Math.abs(s.net))}</b></div><div class="row"><span>Profit factor</span><b>${s.pf}</b></div></section></div>
+<section class="c"><h3>Balance curve</h3><canvas id="eq" style="height:140px"></canvas></section>`;dEq()}
+function oud(id){const x=feed.ticks(id).slice(-301);let su=0,sd=0;for(let i=x.length-1;i>0&&x[i]>x[i-1];i--)su++;for(let i=x.length-1;i>0&&x[i]<x[i-1];i--)sd++;
+const rows=[2,3,4,5].map(n=>{let u=0,d=0,w=0;for(let i=n;i<x.length;i++){let U=1,D=1;for(let j=0;j<n;j++){if(!(x[i-j]>x[i-j-1]))U=0;if(!(x[i-j]<x[i-j-1]))D=0}u+=U;d+=D;w++}return`<tr><td>${n} ticks</td><td class="up">${(u/w*100).toFixed(1)}%</td><td class="dn">${(d/w*100).toFixed(1)}%</td><td>${(100/2**n).toFixed(1)}%</td></tr>`}).join('');
+return`<section class="c"><h3>Only Up and Only Down analysis</h3><div class="row"><span>Current run</span><b>${su?`<span class="up">${su} up ticks</span>`:sd?`<span class="dn">${sd} down ticks</span>`:'none'}</b></div><div class="sc"><table><tr><th>All ticks rise or fall</th><th>Only Up</th><th>Only Down</th><th>Random odds</th></tr>${rows}</table></div><div class="note">Share of the last 300 ticks where every tick in the window moved the same way. Synthetic indices are random, so a streak does not predict the next tick.</div></section>`}
+function rMkt(){const m=mk(),a=an(st.mkt);$('#v').innerHTML=`<section class="c" style="margin-bottom:12px"><h3>${m.n} <span class="k">5-tick candles, Bollinger Bands (20, 2), simulated</span></h3><canvas id="c1" style="height:300px"></canvas><div class="k" style="margin:8px 0 2px">RSI (14)</div><canvas id="c2" style="height:70px"></canvas><div class="k" style="margin:8px 0 2px">Balance of Power (5)</div><canvas id="c3" style="height:70px"></canvas><div class="note">Triangles mark candles where all three indicators agreed.</div></section>${oud(st.mkt)}`;dMain(a);dSub('c2',a.r,a,0,100,[30,70]);dSub('c3',a.p,a,-1,1,[-1,0,1],1)}
+function rSig(){const a=an(st.mkt),i=a.c.length-1,g=sig(a,i);if(!g){$('#v').innerHTML='<section class="c">Collecting data…</section>';return}
+const ln=(n,v,b,s)=>`<div class="row"><span><span class="lamp ${b?'buy':s?'sell':''}"></span>${n}</span><span>${v} <span class="${b?'up':s?'dn':'k'}">${b?'Buy':s?'Sell':'Neutral'}</span></span></div>`,Bn=a.b[i],log=[];
+for(let j=i;j>=0&&log.length<8;j--){const q=sig(a,j);if(q&&q.dir)log.push(`<div class="row"><span>${i-j} candles ago</span>${pill(q.dir)}</div>`)}
+$('#v').innerHTML=`<div class="g g2"><section class="c"><h3>${mk().n}</h3><div style="margin-bottom:10px">${pill(g.dir)} <span class="k">${g.dir?'All 3 indicators agree':g.n+' of 3 agree'}</span></div>
+${ln('Bollinger Bands (20, 2)',`${(g.pos*100).toFixed(0)}% of band`,g.buy[0],g.sell[0])}${ln('RSI (14)',g.R.toFixed(1),g.buy[1],g.sell[1])}${ln('Balance of Power (5)',g.P.toFixed(2),g.buy[2],g.sell[2])}
+<div class="note">Buy needs: price in the bottom 15% of the bands, RSI at or below 40, Balance of Power above 0. Sell is the mirror image: top 15%, RSI at or above 60, below 0. Signals are possibilities to review, not predictions.</div></section>
+<section class="c"><h3>Recent signals (simulated feed)</h3>${log.join('')||'<div class="k">No signals in the loaded history.</div>'}</section></div>`}
+function uRisk(){const e=$('#ro');if(!e)return;const s=st.set,p=feed.last(st.mkt),pl=plan(st.dir,p),sk=stake(),u=Math.max(0,-dayPL());
+e.innerHTML=`<div class="row"><span>Entry (live simulated price)</span><b>${px(st.mkt,p)}</b></div>${LIVE()?'':`<div class="row"><span>Stop-loss</span><b class="dn">${px(st.mkt,pl.sl)}</b></div><div class="row"><span>Take-profit</span><b class="up">${px(st.mkt,pl.tp)}</b></div>`}<div class="row"><span>Fixed stake (max loss)</span><b>$${f2(sk)}</b></div><div class="row"><span>Target profit</span><b class="up">$${f2(sk*s.rr)}</b></div><div class="row"><span>Risk to reward</span><b>1:${s.rr}</b></div><div class="row"><span>Break-even win rate</span><b>${(100/(1+s.rr)).toFixed(1)}%</b></div>
+<div style="margin-top:12px" class="k">Daily loss used: $${f2(u)} of $${f2(s.limit)}</div><div class="bar"><i style="width:${Math.min(100,u/s.limit*100)}%"></i></div><div class="k" style="margin-top:8px">Session: ${st.sess?'active':'ended'}, ${st.sessN} of ${s.maxT} trades used</div>`}
+const setv=(k,v)=>{st.set[k]=Math.max(.01,+v||.01);save();uRisk()};
+function bRisk(){const s=st.set,f=(k,t)=>`<label>${t}<input type="number" step="any" min="0.01" value="${s[k]}" oninput="setv('${k}',this.value)"></label>`;
+$('#v').innerHTML=`<div class="g g2"><section class="c"><h3>Risk settings</h3>${f('risk','Risk per trade (% of start-of-day balance)')}${f('stop','Stop distance (% of price)')}${f('rr','Reward per 1 of risk')}${f('limit','Daily loss limit ($)')}${f('maxT','Max trades per session')}${f('dur','Deriv contract length (ticks, minimum 5)')}<label>Direction<select style="width:100%;margin-top:4px" onchange="st.dir=this.value;uRisk()"><option ${st.dir==='BUY'?'selected':''}>BUY</option><option ${st.dir==='SELL'?'selected':''}>SELL</option></select></label>
+<div class="note">On Deriv demo each trade is a fixed-length Rise/Fall contract, so stop-loss and take-profit do not apply: the most you can lose is the stake. The stake stays fixed for the day. It is never increased after a loss, and there is no martingale.</div></section><section class="c"><h3>Calculator and limits</h3><div id="ro"></div><div class="bt"><button class="go" data-a="sess">${st.sess?'End session':'Start session'}</button></div></section></div>`;uRisk()}
+function uBot(){const e=$('#bl');if(!e)return;const q=st.pos,lab={stopped:'Stopped',running:'Running, scanning all markets on each candle close',paused:'Paused'}[st.bot];
+let p='<div class="k">No open trade.</div>';if(q&&q.live){p=`<div class="row"><span>Open ${pill(q.d)} on Deriv demo</span><b class="${q.cur>=0?'up':'dn'}">${q.cur==null?'…':(q.cur>=0?'+':'')+f2(q.cur)}</b></div><div class="k">Stake $${f2(q.stake)} | ${dur()} ticks</div>`}else if(q){const l=feed.last(q.m),b=q.d==='BUY',pl=(b?l-q.e:q.e-l)/q.e*100;p=`<div class="row"><span>Open ${pill(q.d)} ${MK.find(m=>m.id===q.m).n}</span><b class="${pl>=0?'up':'dn'}">${pl>=0?'+':''}${pl.toFixed(3)}%</b></div><div class="k">Entry ${px(q.m,q.e)} | SL ${px(q.m,q.sl)} | TP ${px(q.m,q.tp)} | Stake $${f2(q.stake)}</div>`}
+e.innerHTML=`<div class="row"><span>Status</span><b>${lab}</b></div><div class="row"><span>Session</span><b>${st.sess?'Active':'Ended'}</b></div>${st.pend?'<div class="note">Waiting for your confirmation.</div>':''}<div style="margin-top:10px">${p}</div>`}
+function bBot(){$('#v').innerHTML=`<div class="g g2"><section class="c"><h3>Bot control (simulation)</h3><div id="bl"></div><div class="bt"><button class="go" data-a="sess">${st.sess?'End session':'Start session'}</button><button class="b" data-a="start" ${st.bot==='running'?'disabled':''}>Start</button><button data-a="pause" ${st.bot!=='running'?'disabled':''}>Pause</button><button class="s" data-a="stop" ${st.bot==='stopped'?'disabled':''}>Stop</button></div></section>
+<section class="c"><h3>Manual test trades</h3><div class="k">Propose a trade on ${mk().n}. It still needs your confirmation.</div><div class="bt"><button class="b" data-a="pb">Propose BUY</button><button class="s" data-a="ps">Propose SELL</button></div><div class="note">Safeguards: the bot only proposes. Every trade needs your tap on Confirm. Fixed stake, no martingale, and it stops at the daily loss limit.</div></section></div>`;uBot()}
+function bTr(){const s=stats();$('#v').innerHTML=`<div class="g g2"><section class="c"><h3>Statistics</h3><div class="row"><span>Wins</span><b class="up">${s.w}</b></div><div class="row"><span>Losses</span><b class="dn">${s.l}</b></div><div class="row"><span>Win rate</span><b>${s.wr.toFixed(1)}%</b></div><div class="row"><span>Net profit</span><b class="${s.net>=0?'up':'dn'}">${s.net>=0?'+':'-'}$${f2(Math.abs(s.net))}</b></div><div class="row"><span>Profit factor</span><b>${s.pf}</b></div><div class="bt"><button data-a="reset">${st.rc?'Tap again to reset':'Reset simulation'}</button></div></section>
+<section class="c"><h3>Trade history</h3><div class="sc">${mt().length?`<table><tr><th>Time</th><th>Market</th><th>Side</th><th>Entry</th><th>Exit</th><th>P/L</th></tr>${mt().slice(0,50).map(t=>`<tr><td>${new Date(t.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</td><td>${t.m}</td><td class="${t.d==='BUY'?'up':'dn'}">${t.d}</td><td>${px(t.m,t.e)}</td><td>${px(t.m,t.x)}</td><td class="${t.pl>0?'up':'dn'}">${t.pl>0?'+':'-'}${f2(Math.abs(t.pl))}</td></tr>`).join('')}</table>`:'<div class="k">No trades yet. Confirm a proposed trade on the Bot tab and it will appear here.</div>'}</div></section></div>`}
+function bDv(){const t=D.tok,tm=D.exp?new Date(D.exp).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+const setup=`<label>Client ID (from developers.deriv.com)<input value="${esc(D.cid)}" oninput="setCid(this.value)" autocomplete="off" spellcheck="false"></label><div class="k">Register this exact redirect URL on your Deriv OAuth app:</div><pre>${esc(redir())}</pre><div class="bt"><button class="go" data-a="login">Log in with Deriv</button></div><div class="note">You sign in on Deriv’s own page. This app never sees your password.</div>`;
+const rows=D.accts.map((a,i)=>`<div class="row"><span>${esc(a.id)} <span class="k">${esc(a.ty||(a.demo?'demo':'real'))}${a.cur?', '+esc(a.cur):''}</span></span><button ${D.acct&&D.acct.id===a.id?'class="b"':''} data-a="acct:${i}">${D.acct&&D.acct.id===a.id?'Connected':'Connect'}</button></div>`).join('');
+$('#v').innerHTML=`<div class="g g2"><section class="c"><h3>${t?'Your Deriv accounts':'Connect your Deriv account'}</h3>${t?`${rows||'<div class="k">No accounts found.</div>'}<div class="note">Session valid until about ${tm}. Deriv does not issue refresh tokens, so log in again after that.</div><div class="bt"><button data-a="logout">Log out</button></div>`:setup}${D.msg?`<div class="note" style="color:var(--gold)">${esc(D.msg)}</div>`:''}</section>
+<section class="c"><h3>Live account</h3>${D.bal&&D.acct?`<span class="k">${esc(D.acct.ty||(D.acct.demo?'Demo':'Real'))} account ${esc(D.acct.id)}</span><div class="big">${f2(+D.bal.balance)} ${esc(D.bal.currency)}</div><div class="k">Balance updates live over Deriv’s WebSocket.</div>`:'<div class="k">Connect an account to see its live balance.</div>'}<div class="note">${LIVE()?'Demo trading is on. Every trade still needs your Confirm tap.':'Trades are simulated. To trade on Deriv demo, turn on live prices and connect your demo account. Real accounts stay read-only.'}</div></section>
+<section class="c"><h3>Price feed</h3><div class="row"><span>${feed.live?'Live Deriv prices':'Simulated prices'}</span><span class="k">${feed.live?feed.status():'built in'}</span></div><div class="bt"><button class="go" data-a="feed">${feed.live?'Use simulated prices':'Use live Deriv prices'}</button></div><div class="note">Live prices need no login.</div></section></div>`}
+const VW={home:rHome,market:rMkt,signals:rSig,risk:bRisk,bot:bBot,trades:bTr,deriv:bDv};
+function VR(v){if(!feed.ready()&&['home','market','signals'].includes(v)){$('#v').innerHTML='<section class="c">Waiting for live Deriv prices…</section>';return}VW[v]()}
+function rebuild(){VR(st.view);hdr()}
+const banner=()=>LIVE()?'Live Deriv prices. Trading on your Deriv demo account with demo money. Every trade needs your confirmation.':feed.live?'Live Deriv prices. Trades are simulated.'+(D.acct?' Connect your demo account to trade on Deriv.':''):D.acct?'Connected to Deriv (read-only). Balance is live. Prices, signals and trades are still simulated.':'Simulated data. Prices, signals and trades on this page are generated in your browser. They are not from Deriv.';
+function hdr(){$('#ac').textContent=D.acct?'Deriv '+(D.acct.demo?'demo':'real')+' '+D.acct.id:'Simulated demo';$('#ac').className='chip'+(D.acct?(D.acct.demo?' on':' pa'):'');$('#sb').textContent=banner();const b=$('#bs');b.textContent={stopped:'Bot stopped',running:'Bot running',paused:'Bot paused'}[st.bot];b.className='chip '+(st.bot==='running'?'on':st.bot==='paused'?'pa':'')}
+function nav(){const h=location.hash.slice(1);st.view=VW[h]?h:'home';document.querySelectorAll('#nv a').forEach(a=>a.classList.toggle('a',a.getAttribute('href')==='#'+st.view));rebuild();scrollTo(0,0)}
+$('#mk').innerHTML=MK.map(m=>`<option value="${m.id}" ${m.id===st.mkt?'selected':''}>${m.n}</option>`).join('');$('#mk').onchange=e=>{st.mkt=e.target.value;rebuild()};
+let dq=0;function drawSoon(){if(dq)return;dq=1;requestAnimationFrame(()=>{dq=0;const v=st.view;if(v==='home'||v==='market'||v==='signals')VR(v);else if(v==='risk')uRisk();else if(v==='bot')uBot()})}
+function onT(id){tickPos();if(st.bot==='running'&&feed.ticks(id).length%K===0)scan(id);drawSoon()}
+function useFeed(f){if(feed!==f&&feed.stop)feed.stop();feed=f;f.onTick(onT);f.start()}
+addEventListener('hashchange',nav);addEventListener('resize',()=>{if(['home','market'].includes(st.view))VR(st.view)});
+const cb=callback();nav();useFeed(feed);cb.then(dr);
+</script></body></html>
